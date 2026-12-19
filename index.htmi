@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наш новогодний адвент 🎄</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Trebuchet MS', sans-serif;
+    background: linear-gradient(180deg, #102d43, #1b5360, #b1c9c2);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+h1 {
+    font-size: clamp(27px, 5vw, 43px);
+    margin: 25px 10px 8px;
+    color: #ffe9a6;
+    text-shadow: 0 0 15px #ffd56b;
+}
+
+.subtitle {
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+.tree {
+    position: relative;
+    width: min(95vw, 440px);
+    height: 590px;
+    margin: 0 auto;
+}
+
+.tree-layer {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 190px solid transparent;
+    border-right: 190px solid transparent;
+    border-bottom: 210px solid #176b43;
+    left: 50%;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 5px 5px #082d20);
+}
+
+.layer1 {
+    top: 40px;
+    border-left-width: 110px;
+    border-right-width: 110px;
+    border-bottom-width: 155px;
+    border-bottom-color: #278c52;
+}
+
+.layer2 {
+    top: 145px;
+    border-left-width: 155px;
+    border-right-width: 155px;
+    border-bottom-width: 195px;
+    border-bottom-color: #187445;
+}
+
+.layer3 {
+    top: 270px;
+    border-left-width: 205px;
+    border-right-width: 205px;
+    border-bottom-width: 235px;
+    border-bottom-color: #105c38;
+}
+
+.star {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffdf70;
+    font-size: 55px;
+    z-index: 5;
+    text-shadow: 0 0 20px gold;
+}
+
+.trunk {
+    position: absolute;
+    width: 65px;
+    height: 75px;
+    background: #79472d;
+    left: 50%;
+    bottom: -30px;
+    transform: translateX(-50%);
+    border-radius: 5px;
+}
+
+.ball {
+    position: absolute;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.7);
+    box-shadow: 0 0 13px rgba(255,255,255,.4);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: white;
+    z-index: 4;
+    transition: .25s;
+}
+
+.ball:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 20px white;
+}
+
+.ball.done {
+    background: #e4c75e !important;
+    color: #26442d;
+}
+
+.ball.locked {
+    opacity: .45;
+}
+
+#modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 20;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: #fff9e9;
+    color: #234632;
+    border-radius: 25px;
+    padding: 30px 22px;
+    width: min(100%, 370px);
+    box-shadow: 0 0 30px #ffdc88;
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { transform: scale(.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-content h2 {
+    color: #bd4250;
+}
+
+.task {
+    font-size: 19px;
+    line-height: 1.5;
+    margin: 20px 0;
+}
+
+button {
+    border: none;
+    border-radius: 20px;
+    padding: 12px 22px;
+    background: #bd4250;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #963342;
+}
+
+.progress {
+    margin: 15px auto 25px;
+    width: min(85%, 350px);
+    background: rgba(255,255,255,.3);
+    border-radius: 20px;
+    overflow: hidden;
+    height: 13px;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #ffdf70;
+    transition: .3s;
+}
+
+.counter {
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+.snow {
+    position: fixed;
+    top: -20px;
+    color: white;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 10;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+footer {
+    margin: 30px 10px;
+    padding-bottom: 20px;
+    color: #fff3cf;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 Наш новогодний адвент 🎄</h1>
+<p class="subtitle">24 шарика — 24 маленьких приключения!</p>
+
+<div class="counter" id="counter">
+    Выполнено: 0 из 24 ✨
+</div>
+
+<div class="progress">
+    <div class="progress-bar" id="progress"></div>
+</div>
+
+<div class="tree">
+    <div class="star">★</div>
+
+    <div class="tree-layer layer1"></div>
+    <div class="tree-layer layer2"></div>
+    <div class="tree-layer layer3"></div>
+
+    <div class="trunk"></div>
+</div>
+
+<div id="modal">
+    <div class="modal-content">
+        <h2 id="dayTitle"></h2>
+        <div class="task" id="taskText"></div>
+        <button id="completeButton" onclick="completeTask()">
+            Выполнено! 🎉
+        </button>
+        <button onclick="closeModal()">
+            Закрыть
+        </button>
+    </div>
+</div>
+
+<footer>
+    ✨ Пусть каждый день приносит немного волшебства! ✨
+</footer>
+
+<script>
+const tasks = [
+"Напишите друг другу по одному приятному пожеланию ❤️",
+"Устройте вечер любимых новогодних песен 🎶",
+"Посмотрите новогодний мультфильм 🍿",
+"Сделайте фотографию с новогодним настроением 📸",
+"Приготовьте что-нибудь вкусное вместе 🍪",
+"Украсьте комнату к празднику 🎄",
+"Расскажите друг другу самые смешные воспоминания 😂",
+"Устройте вечер настольных игр 🎲",
+"Напишите список из 5 желаний на следующий год ⭐",
+"Сделайте друг другу маленький сюрприз 🎁",
+"Погуляйте и посмотрите на новогодние украшения ❄️",
+"Нарисуйте свою идеальную ёлку 🎨",
+"Устройте домашнюю дискотеку 💃",
+"Попробуйте новый зимний рецепт 🧁",
+"Расскажите друг другу о самом счастливом моменте года 💛",
+"Сделайте новогоднюю открытку ✉️",
+"Устройте вечер уютных историй ☕",
+"Составьте плейлист новогодних песен 🎵",
+"Сделайте доброе дело для кого-нибудь ❤️",
+"Устройте фотосессию в новогоднем стиле 📷",
+"Напишите письмо себе в будущее 💌",
+"Придумайте 3 цели на новый год 🌟",
+"Вспомните всё хорошее, что произошло за год 🥰",
+"Устройте праздничный вечер и загадайте желание! 🎆"
+];
+
+// Позиции шариков на ёлке
+const positions = [
+[50,12],[38,19],[62,19],
+[30,28],[50,28],[70,28],
+[22,39],[39,39],[61,39],[78,39],
+[16,51],[34,51],[50,51],[66,51],[84,51],
+[12,64],[29,64],[43,64],[57,64],[71,64],[88,64],
+[24,78],[50,78],[76,78]
+];
+
+const colors = [
+"#d9344e","#e5a72e","#367fc0",
+"#a63eae","#ed7042","#e3c64e"
+];
+
+let completed = JSON.parse(
+    localStorage.getItem("adventDone") || "[]"
+);
+
+let currentDay = null;
+
+const tree = document.querySelector(".tree");
+
+tasks.forEach((task, index) => {
+    const ball = document.createElement("div");
+
+    ball.className = "ball";
+    ball.textContent = index + 1;
+
+    ball.style.left = positions[index][0] + "%";
+    ball.style.top = positions[index][1] + "%";
+    ball.style.background = colors[index % colors.length];
+
+    ball.style.transform = "translate(-50%, -50%)";
+
+    if (completed.includes(index)) {
+        ball.classList.add("done");
+        ball.textContent = "✓";
+    }
+
+    ball.onclick = () => openTask(index);
+
+    tree.appendChild(ball);
+});
+
+function openTask(index) {
+    currentDay = index;
+
+    document.getElementById("dayTitle").textContent =
+        "🎁 День " + (index + 1);
+
+    document.getElementById("taskText").textContent =
+        tasks[index];
+
+    const button = document.getElementById("completeButton");
+
+    button.style.display = completed.includes(index)
+        ? "none" : "inline-block";
+
+    document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+function completeTask() {
+    if (!completed.includes(currentDay)) {
+        completed.push(currentDay);
+    }
+
+    localStorage.setItem(
+        "adventDone",
+        JSON.stringify(completed)
+    );
+
+    document.getElementById("completeButton").style.display = "none";
+
+    updateTree();
+}
+
+function updateTree() {
+    const balls = document.querySelectorAll(".ball");
+
+    balls.forEach((ball, index) => {
+        if (completed.includes(index)) {
+            ball.classList.add("done");
+            ball.textContent = "✓";
+        }
+    });
+
+    const count = completed.length;
+
+    document.getElementById("counter").textContent =
+        "Выполнено: " + count + " из 24 ✨";
+
+    document.getElementById("progress").style.width =
+        (count / 24 * 100) + "%";
+}
+
+updateTree();
+
+// Снег
+for (let i = 0; i < 35; i++) {
+    const snow = document.createElement("div");
+
+    snow.className = "snow";
+    snow.textContent = "❄";
+    snow.style.left = Math.random() * 100 + "vw";
+    snow.style.animationDuration =
+        (5 + Math.random() * 8) + "s";
+    snow.style.animationDelay =
+        (-Math.random() * 10) + "s";
+    snow.style.fontSize =
+        (10 + Math.random() * 15) + "px";
+
+    document.body.appendChild(snow);
+}
+</script>
+
+</body>
+</html>
